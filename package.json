@@ -1,0 +1,19 @@
+{
+  "name": "ledgerpath",
+  "private": true,
+  "scripts": {
+    "install:browser": "node install-browser.cjs",
+    "build": "node build.js && node host.js",
+    "test": "node --test",
+    "preview": "node host.js --emulate && firebase emulators:start --config firebase.local.json --project demo-ledgerpath",
+    "verify": "node host.js --emulate && firebase emulators:exec --config firebase.local.json --project demo-ledgerpath \"node verify.mjs\""
+  },
+  "dependencies": {
+    "fflate": "0.8.2",
+    "firebase": "13.5.0",
+    "firebase-tools": "15.39.0",
+    "pdfjs-dist": "5.4.624",
+    "pdfmake": "^0.2.23",
+    "playwright-core": "^1.66.0"
+  }
+}

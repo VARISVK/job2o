@@ -1,0 +1,9 @@
+fastapi==0.115.14
+sqlmodel==0.0.24
+uvicorn==0.34.3
+httpx==0.28.1
+pydantic==2.11.7
+pypdf>=6.6,<7
+defusedxml==0.7.1
+python-multipart>=0.0.22,<0.1
+email-validator==2.2.0

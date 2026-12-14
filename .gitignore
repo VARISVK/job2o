@@ -1,0 +1,35 @@
+# --- Secrets: never commit ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+client_secret*.json
+service-account*.json
+.tutorial-account.json
+firebase.local.json
+.firebaserc
+.firebase/
+
+# --- Local data ---
+leads.json
+.delivery.sqlite3*
+*.sqlite3
+.recording-*.used
+browser-profile/
+
+# --- Dependencies / caches / build output ---
+node_modules/
+public/
+preview/
+.venv*/
+.uv-*/
+__pycache__/
+*.pyc
+
+# --- Logs / temp ---
+*debug*.log
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
