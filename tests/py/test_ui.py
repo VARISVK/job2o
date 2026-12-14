@@ -70,3 +70,27 @@ class UITest(unittest.TestCase):
         self.assertEqual(self.page.evaluate("()=>document.querySelector('h1').innerText"), 'Settings')
         self.assertFalse(self.page.evaluate("()=>document.querySelector('#modal').open"))
         self.assertEqual(self.problems, [])
+
+    def test_jobs_appear_from_feed_and_automation_button_shows(self):
+        from job2o import leads
+        rows = [{'title': 'Audit Associate', 'city': 'Kochi', 'company': 'Cedar Co', 'url': 'https://jobs.lever.co/cedar/1',
+                 'description': 'Audit and IFRS work. 0 years needed.', 'source': 'lever:cedar'}]
+        leads.feed.snapshots = {'lever:cedar': {'checked': 1.0, 'rows': rows, 'stale': False}}
+        leads.feed.last_run = 1.0
+        self.addCleanup(lambda: setattr(leads.feed, 'snapshots', {}))
+        self.page.evaluate("()=>{db.demo=false;db.jobs=[];db.profile.roles='';db.profile.cities='';save();page='jobs';render()}")
+        self.page.wait_for_selector('.listing', timeout=8000)
+        self.assertIn('Audit Associate', self.page.inner_text('#results'))
+        self.assertIn('Start automation', self.page.inner_text('#runBar'))
+        self.assertIn('1 roles from 1 of 1 job boards', self.page.inner_text('#incoming'))
+        self.assertEqual(self.problems, [])
+
+    def test_empty_state_offers_add_from_link(self):
+        self.page.evaluate("()=>{db.demo=false;db.jobs=[];db.profile.roles='';db.profile.cities='';save();page='jobs';render()}")
+        self.page.wait_for_selector('[data-action=addlink]', timeout=8000)
+        self.page.click('#results [data-action=addlink]')
+        self.assertTrue(self.page.is_visible('#linkUrl'))
+        self.page.fill('#linkUrl', 'http://localhost/nope')
+        self.page.click('#linkGo')
+        self.assertIn('https', self.page.inner_text('#linkState'))
+        self.assertEqual(self.problems, [])

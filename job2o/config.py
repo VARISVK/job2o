@@ -63,13 +63,20 @@ def save_openai_key(key: str) -> None:
     key = key.strip()
     if key and not KEY_SHAPE.fullmatch(key):
         raise ValueError('That does not look like an OpenAI API key (it should start with sk-).')
+    save_secret('OPENAI_API_KEY', key)
+
+
+def save_secret(name: str, value: str) -> None:
+    """Write one secret to the data folder .env (mode 600). An empty value removes it."""
+    if not re.fullmatch(r'[A-Z][A-Z0-9_]{1,40}', name) or not re.fullmatch(r'[\w\-.]{0,200}', value):
+        raise ValueError('Invalid value.')
     path = data_dir() / '.env'
     with _lock:
         values = _read_env(path)
-        if key:
-            values['OPENAI_API_KEY'] = key
+        if value:
+            values[name] = value
         else:
-            values.pop('OPENAI_API_KEY', None)
+            values.pop(name, None)
         path.write_text(''.join(f'{k}={v}\n' for k, v in values.items()), encoding='utf-8')
         try:
             os.chmod(path, 0o600)
@@ -86,7 +93,9 @@ class Settings:
     linkedin_daily_invites: int = 15
     linkedin_daily_messages: int = 25
     headless: bool = False
-    greenhouse_boards: list[str] = field(default_factory=list)
+    # Extra job sources like 'greenhouse:token', 'lever:token', 'ashby:token' (added to the built-in list).
+    job_sources: list[str] = field(default_factory=list)
+    skip_default_sources: bool = False
 
     def public(self) -> dict:
         return asdict(self)
@@ -123,9 +132,9 @@ def update(changes: dict) -> Settings:
                 low, high = LIMITS[name]
                 if not low <= value <= high:
                     raise ValueError(f'{name} must be between {low} and {high}')
-            if name == 'greenhouse_boards':
-                if len(value) > 30 or not all(isinstance(b, str) and re.fullmatch(r'[A-Za-z0-9_-]{1,80}', b) for b in value):
-                    raise ValueError('Board tokens are letters, numbers, - and _ only')
+            if name == 'job_sources':
+                if len(value) > 60 or not all(isinstance(b, str) and re.fullmatch(r'(greenhouse|lever|ashby):[A-Za-z0-9_-]{1,80}', b) for b in value):
+                    raise ValueError('Use sources like greenhouse:company, lever:company or ashby:company')
             if name == 'model' and not re.fullmatch(r'[A-Za-z0-9._:-]{1,80}', value):
                 raise ValueError('Invalid model name')
             setattr(settings, name, value)

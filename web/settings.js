@@ -26,10 +26,18 @@ async function settingsPage(){
  <label class="check space"><input type="checkbox" id="headless" ${s.headless?'checked':''}> Run auto-send in the background (no window). Use on a VPS.</label>
  <div class="chips space"><button class="primary" id="saveLi">Save LinkedIn settings</button></div>
  <p id="liSaved" role="status" class="muted space"></p></section>
- <section class="panel"><h2>Job feeds (optional)</h2>
- <p class="muted">Greenhouse board tokens to check every hour for ACCA and finance roles in India, separated by commas. Example: a company whose jobs are at boards.greenhouse.io/<b>examplefirm</b> has the token examplefirm.</p>
- <label>Board tokens<input id="boards" value="${esc(s.greenhouse_boards.join(', '))}" maxlength="1200"></label>
- <div class="chips space"><button id="saveBoards">Save feeds</button></div><p id="boardsSaved" role="status" class="muted space"></p></section>
+<section class="panel"><h2>Finding jobs</h2>
+ <p class="muted space">Job2O checks company job boards (Greenhouse, Lever, Ashby) every hour for finance, audit, tax and ACCA roles in India. No AI key is needed for this. You can also paste any job link on the Opportunities page.</p>
+ <div id="jobStatus" class="space muted">Checking…</div>
+ <div class="chips space"><button id="searchNow">Search now</button></div>
+ <h3 class="space">More job boards</h3>
+ <p class="muted">One per line, like <code>greenhouse:examplefirm</code>, <code>lever:examplefirm</code> or <code>ashby:examplefirm</code>. The name is the last part of the company's jobs page address, such as boards.greenhouse.io/<b>examplefirm</b>.</p>
+ <label>Your sources<textarea id="srcList" rows="4" maxlength="3000">${esc(s.job_sources.join('\n'))}</textarea></label>
+ <label class="check space"><input type="checkbox" id="skipDefaults" ${s.skip_default_sources?'checked':''}> Use only my own sources, not the built-in list</label>
+ <h3 class="space">Adzuna (optional, free, broad India coverage)</h3>
+ <p class="muted">Adzuna lists jobs from many Indian employers and sites. Create a free account at <a href="https://developer.adzuna.com/" target="_blank" rel="noopener noreferrer">developer.adzuna.com</a> and paste the app id and key. ${s.has_adzuna?'<b>Adzuna is connected.</b>':''}</p>
+ <div class="row"><label>App id<input id="adzId" autocomplete="off" maxlength="60" placeholder="${s.has_adzuna?'saved':''}"></label><label>App key<input id="adzKey" type="password" autocomplete="off" maxlength="80" placeholder="${s.has_adzuna?'saved':''}"></label></div>
+ <div class="chips space"><button class="primary" id="saveBoards">Save job sources</button></div><p id="boardsSaved" role="status" class="muted space"></p></section>
  <section class="panel"><h2>Run Job2O 24/7 (recommended)</h2>
  <p class="muted space">Job2O only works while this computer is on and the black window is open. For nightly job searching, automatic form filling and LinkedIn follow-ups that never stop, run it on a <b>paid VPS</b> (a small Linux server, usually about ₹400–800 a month with 2 GB RAM or more). You pay the provider directly; Job2O stays free.</p>
  <p class="space"><a href="https://github.com/VARISVK/job2o/blob/main/docs/VPS.md" target="_blank" rel="noopener noreferrer">Step-by-step VPS guide</a></p></section>
@@ -68,9 +76,22 @@ async function settingsPage(){
    db=data;save();toast('Backup imported');page='jobs';render()
   }catch(err){$('#importState').textContent=err.message}
  };
+ const loadStatus=async()=>{
+  try{
+   const st=await api('/api/jobs/status');
+   $('#jobStatus').innerHTML=(st.refreshing?'Searching now… ':'')+'<b>'+st.roles+' matching roles</b> from '+st.reachable+' of '+st.total+' sources'+(st.adzuna?' (including Adzuna)':'')+
+    (st.sources.filter(x=>!x.ok).length?'<details class="space"><summary>Sources that could not be reached</summary><small>'+st.sources.filter(x=>!x.ok).map(x=>esc(x.id)+' ('+esc(x.error||'no answer')+')').join(' · ')+'</small></details>':'');
+   if(st.refreshing)setTimeout(()=>{if($('#jobStatus'))loadStatus()},3000)
+  }catch{}
+ };
+ loadStatus();
+ $('#searchNow').onclick=async()=>{await api('/api/jobs/refresh',{});$('#jobStatus').textContent='Searching…';setTimeout(loadStatus,1500)};
  $('#saveBoards').onclick=async()=>{
-  const boards=$('#boards').value.split(',').map(v=>v.trim()).filter(Boolean);
-  try{await api('/api/settings',{greenhouse_boards:boards});$('#boardsSaved').textContent='Saved. Restart Job2O to start checking these boards.'}
+  const sources=$('#srcList').value.split(/[\n,]+/).map(v=>v.trim().toLowerCase()).filter(Boolean);
+  const body={job_sources:sources,skip_default_sources:$('#skipDefaults').checked};
+  if($('#adzId').value.trim())body.adzuna_app_id=$('#adzId').value.trim();
+  if($('#adzKey').value.trim())body.adzuna_app_key=$('#adzKey').value.trim();
+  try{await api('/api/settings',body);$('#boardsSaved').textContent='Saved. Searching for jobs now…';setTimeout(loadStatus,1500)}
   catch(err){$('#boardsSaved').textContent=err.message}
  }
 }

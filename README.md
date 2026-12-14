@@ -12,7 +12,8 @@ Job2O runs on your own computer. It finds and ranks roles, builds a CV and cover
 
 | Feature | How it works |
 |---|---|
-| **Profile and job matching** | Upload your CV (PDF, DOCX or TXT) or type your details. Paste job posts or import them from Greenhouse boards. Each job shows a skill match and eligibility flags. |
+| **Finding jobs (no AI key needed)** | Job2O checks company job boards on Greenhouse, Lever and Ashby every hour for finance, audit, tax and ACCA roles in India, and lists them on the Opportunities page. Add more companies in Settings, add a free [Adzuna](https://developer.adzuna.com/) key for wide India coverage, or press **+ Add from link** to paste any job page (company site, Naukri, LinkedIn, Indeed) and have Job2O read it for you. |
+| **Profile and job matching** | Upload your CV (PDF, DOCX or TXT) or type your details. Each job shows a skill match and eligibility flags. |
 | **Tailor-made CV for each job** | Press **Prepare CV**, then **Tailor with OpenAI**. Job2O sends the job post and your *confirmed* skills and certificates to OpenAI, which ranks them for that role and the CV's summary and credential order are rebuilt. It can only reorder facts you confirmed; it never invents any. This needs your own OpenAI key (Settings); without one you still get the free template CV. |
 | **Cover letters** | A free template letter, or **Write with OpenAI** for a letter tailored to the job. Edit it, save it, download it as a PDF. It is attached automatically when a form asks for one. |
 | **Autofill on any job site** | Opens the job in a live browser inside the app. Detects the portal (Workday, Greenhouse, Lever, SmartRecruiters, iCIMS, Oracle/Taleo, SuccessFactors, Workable, BambooHR, Ashby, Indeed, Naukri, LinkedIn) and fills your details and CV. Questions it can't answer are shown to you. |
@@ -79,7 +80,7 @@ job2o/
   server.py          local API (FastAPI) and page assembly
   config.py          data folder, OpenAI key, settings
   ai.py              OpenAI calls: CV ranking, cover letters, writing
-  leads.py           optional Greenhouse job feed
+  leads.py           job discovery: Greenhouse, Lever, Ashby, Adzuna (+ sources.json)
   browser/           live browser session and autofill (Playwright)
   rag/               portal pattern store + patterns/*.json
   linkedin/          LinkedIn setup, people search, messages

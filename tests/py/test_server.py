@@ -1,3 +1,4 @@
+import json
 import unittest
 
 from fastapi.testclient import TestClient
@@ -44,3 +45,16 @@ class ServerTest(unittest.TestCase):
 
     def test_computer_rejects_bad_token(self):
         self.assertEqual(self.client.post('/computer', json={'action': 'poll', 'token': 'x'}, headers=ORIGIN).status_code, 400)
+
+    def test_jobs_status_and_settings(self):
+        res = self.client.get('/api/jobs/status')
+        self.assertEqual(res.status_code, 200)
+        self.assertIn('sources', res.json())
+        body = self.client.post('/api/settings', json={'adzuna_app_id': 'abc', 'adzuna_app_key': 'secretkey1', 'job_sources': ['lever:acme']},
+                                headers=ORIGIN).json()
+        self.assertTrue(body['has_adzuna'])
+        self.assertEqual(body['job_sources'], ['lever:acme'])
+        self.assertNotIn('secretkey1', json.dumps(body))
+        bad = self.client.post('/api/settings', json={'job_sources': ['evil:x']}, headers=ORIGIN)
+        self.assertEqual(bad.status_code, 422)
+        self.assertEqual(self.client.post('/api/job-from-url', json={'url': 'http://localhost/x'}, headers=ORIGIN).status_code, 422)

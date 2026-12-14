@@ -24,7 +24,6 @@ VENDOR = {'/reader.mjs': 'pdf.min.mjs', '/reader.worker.mjs': 'pdf.worker.min.mj
 
 app = FastAPI(title='Job2O', version=__version__, docs_url=None, redoc_url=None, openapi_url=None)
 ALLOWED_HOSTS: set[str] = set()
-snapshots: dict = {}
 _last_ai = 0.0
 _ai_lock = threading.Lock()
 
@@ -164,18 +163,31 @@ async def cover_letter(request: Request):
 
 @app.get('/leads')
 def get_leads():
-    return reply(snapshots)
+    return reply(leads.feed.snapshots)
 
 
-def watch_boards() -> None:
-    while True:
-        for board in config.load().greenhouse_boards:
-            try:
-                rows = leads.fetch(board)
-                snapshots[board] = {'checked': time.time(), 'rows': rows, 'stale': False}
-            except Exception:
-                snapshots[board] = {**snapshots.get(board, {'rows': []}), 'stale': True}
-        time.sleep(3600)
+@app.get('/api/jobs/status')
+def jobs_status():
+    return reply(leads.feed.status())
+
+
+@app.post('/api/jobs/refresh')
+async def jobs_refresh(request: Request):
+    leads.feed.trigger()
+    return reply({'started': True})
+
+
+@app.post('/api/job-from-url')
+async def job_from_url(request: Request):
+    import anyio
+    from .browser import jobpage
+    try:
+        data = await body(request, 4000)
+        return reply(await anyio.to_thread.run_sync(jobpage.read, str(data.get('url', ''))))
+    except ValueError as exc:
+        return reply({'error': str(exc) if str(exc) not in ('size', '') else 'Paste a public https job link.'}, 422)
+    except Exception:
+        return reply({'error': 'Could not read that page. Open it in the live browser, or add the job by hand.'}, 502)
 
 
 # ---------------------------------------------------------------- settings
@@ -183,7 +195,8 @@ def watch_boards() -> None:
 @app.get('/api/settings')
 def get_settings():
     key = config.openai_key()
-    return reply({**config.load().public(), 'has_key': bool(key),
+    return reply({**config.load().public(), 'has_key': bool(key), 'has_adzuna': bool(config.env('ADZUNA_APP_ID') and config.env('ADZUNA_APP_KEY')),
+                  'default_sources': leads.default_sources(),
                   'key_hint': ('…' + key[-4:]) if key else '', 'data_dir': str(config.DATA)})
 
 
@@ -195,7 +208,16 @@ async def post_settings(request: Request):
             if not isinstance(data['openai_key'], str):
                 raise ValueError('Invalid key')
             config.save_openai_key(data.pop('openai_key'))
+        for field, name in (('adzuna_app_id', 'ADZUNA_APP_ID'), ('adzuna_app_key', 'ADZUNA_APP_KEY')):
+            if field in data:
+                if not isinstance(data[field], str):
+                    raise ValueError('Invalid value')
+                config.save_secret(name, data.pop(field).strip())
+                leads.feed.trigger()
+        before = config.load().job_sources
         config.update(data)
+        if config.load().job_sources != before or 'skip_default_sources' in data:
+            leads.feed.trigger()
     except ValueError as exc:
         return reply({'error': str(exc) or 'Invalid settings.'}, 422)
     return get_settings()
@@ -295,5 +317,5 @@ def health():
 
 
 def start_background() -> None:
-    threading.Thread(target=watch_boards, daemon=True).start()
+    threading.Thread(target=leads.feed.loop, daemon=True).start()
 

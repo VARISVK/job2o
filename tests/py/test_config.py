@@ -27,6 +27,6 @@ class ConfigTest(unittest.TestCase):
         config.update({'linkedin_mode': 'auto', 'linkedin_daily_invites': 10})
         self.assertEqual(config.load().linkedin_mode, 'auto')
         for bad in ({'linkedin_mode': 'spam'}, {'linkedin_daily_invites': 500}, {'linkedin_daily_invites': '5'},
-                    {'unknown': 1}, {'greenhouse_boards': ['../x']}, {'headless': 1}):
+                    {'unknown': 1}, {'job_sources': ['../x']}, {'headless': 1}):
             with self.assertRaises(ValueError, msg=bad):
                 config.update(bad)

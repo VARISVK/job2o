@@ -54,7 +54,7 @@ function render(){
  const [sent,replied,interviews]=totals(db.records);
  const title={jobs:'Opportunities',tracker:'Applications'}[page];
  main.innerHTML=`<div class="row title"><div><h1>${title}</h1><p class="muted">${db.demo?'Sample workspace · Fictional openings and profile':'Personal workspace · Saved in this browser only'}</p></div>
- <div class="chips">${window.hasStudio&&!db.demo&&page==='jobs'?btn('studio','Application studio','primary'):''}${btn('profile',db.demo?'Set up my profile':'Edit profile')}${btn('feed','Import leads')}${btn('add','+ Add a job','primary')}</div></div>
+ <div class="chips">${window.hasStudio&&!db.demo&&page==='jobs'?btn('studio','Application studio','primary'):''}${btn('profile',db.demo?'Set up my profile':'Edit profile')}${btn('addlink','+ Add from link','primary')}${btn('add','+ Add by hand')}</div></div>
  <div class="stats">${[['Openings',db.jobs.length],['Applied',sent],['Replies',replied],['Interviews',interviews]].map(([s,n])=>`<div><small>${s}</small><b>${n}</b></div>`).join('')}</div>
  <div id="prompts"></div><div id="content"></div><footer class="row between"><small>Job2O · Free desktop app · Your data stays on this computer</small>${btn('reset','Reset workspace','plain')}</footer>`;
  if(typeof setupPrompts==='function')setupPrompts();
@@ -244,8 +244,8 @@ function profile(manual=false,job=null){
 }
 
 let leads=[];
-function emptyBoard(message){
- if(!db.jobs.length)$('#results').innerHTML=`<div class="panel empty"><h3>${esc(message)}</h3><div class="chips space" style="justify-content:center">${btn('profile','Edit preferences')}${btn('add','Add a job')}</div></div>`
+function emptyBoard(message,hint=''){
+ if(!db.jobs.length)$('#results').innerHTML=`<div class="panel empty"><h3>${esc(message)}</h3>${hint?'<p class="muted">'+hint+'</p>':''}<div class="chips space" style="justify-content:center">${btn('addlink','Add a job from a link','primary')}${btn('refreshjobs','Search job boards again')}${btn('profile','Edit preferences')}${btn('add','Add a job by hand')}</div></div>`
 }
 async function incoming(){
  const area=$('#incoming');
@@ -281,9 +281,15 @@ async function incoming(){
    $('#main .stats b').textContent=jobs.length;
    list()
   }
-  const detail=fresh.length?'Updated '+new Date(Math.max(...fresh.map(([,x])=>x.checked))*1000).toLocaleTimeString():'Waiting for employer feeds';
-  area.innerHTML=`<p class="muted" style="margin-bottom:16px">Stripe and Toast · ${fresh.length}/2 sources · ${esc(detail)}${cached.length?' · '+cached.length+' cached':''} · Verify eligibility with the employer</p>`;
-  emptyBoard(fresh.length?'No current roles match your preferences':'Waiting for employer listings')
+  let st={};
+  try{st=await (await fetch('/api/jobs/status')).json()}catch{}
+  const busy=!!st.refreshing,reach=st.reachable||0,total=st.total||0;
+  const detail=busy?'Searching job boards…':jobs.length+' roles from '+reach+' of '+total+' job boards';
+  area.innerHTML=`<p class="muted" style="margin-bottom:16px">${esc(detail)}${cached.length?' · '+cached.length+' cached':''} · ${btn('refreshjobs','Search again','plain')} · Verify eligibility with the employer</p>`;
+  const tip=!busy&&!reach?'Could not reach any job board. Check your internet connection, then press Search again.':
+   !busy&&!jobs.length?'Few finance roles are on these boards right now. Add a free Adzuna key in Settings for wide India coverage, or paste any job link.':'';
+  emptyBoard(busy?'Searching job boards…':fresh.length?'No current roles match your preferences':'No roles found yet',tip);
+  if(busy||(!st.last_run&&!fresh.length))setTimeout(()=>{if(area.isConnected)incoming()},4000)
  }catch{
   if(!area.isConnected||$('#runPane'))return;
   area.textContent='Employer feeds unavailable. Retrying automatically.';
@@ -303,6 +309,28 @@ function feed(){
  target.innerHTML=leads.map((l,i)=>`<div class="section"><h3>${esc(l.title)}</h3><p>${esc(l.company)} · ${esc(l.city)}</p>${btn('review','Review','plain',i)}</div>`).join('')||'No new leads found.'
  }catch{target.textContent='Choose a valid leads.json file under 10 MB.'}
  }
+}
+async function refreshJobs(button){
+ if(button){button.disabled=true;button.textContent='Searching…'}
+ try{await api('/api/jobs/refresh',{})}catch{}
+ setTimeout(()=>{if(page==='jobs'&&$('#incoming'))incoming()},1500)
+}
+function addFromLink(){
+ openBox('Add a job from a link',`<p class="muted space">Paste the job's page address from any company site, Naukri, LinkedIn or Indeed. Job2O reads the title, company, location and description for you. No AI key needed.</p>
+ <label>Job link<input id="linkUrl" type="url" placeholder="https://..." maxlength="1500"></label>
+ <div class="chips space"><button class="primary" id="linkGo">Read job page</button></div><p id="linkState" role="status" class="muted space"></p>`);
+ const go=$('#linkGo'),state=$('#linkState');
+ const run=async()=>{
+  const url=$('#linkUrl').value.trim();
+  if(!safeURL(url)){state.textContent='Paste a full https link.';return}
+  go.disabled=true;go.textContent='Reading…';state.textContent='Opening the page in a private browser. This takes a few seconds.';
+  try{
+   const job=await api('/api/job-from-url',{url});
+   modal.close();addJob(job);
+   if(!job.description||job.description.length<200)toast('Please paste the job description if it is missing')
+  }catch(err){state.textContent=err.message;go.disabled=false;go.textContent='Read job page'}
+ };
+ go.onclick=run;$('#linkUrl').onkeydown=e=>{if(e.key==='Enter')run()}
 }
 function addJob(lead){
  form('Add a job',`<p class="muted space">${db.demo?'Sample mode. Set up your profile first to keep personal jobs.':'Paste the original description and verify the requirements.'}</p>
@@ -421,6 +449,8 @@ document.addEventListener('click',async e=>{
  }
 
  case 'feed':feed();break;
+ case 'refreshjobs':await refreshJobs(b);break;
+ case 'addlink':addFromLink();break;
  case 'review':addJob(leads[id]);break;
  case 'add':addJob();break;
  case 'clear':clearFilters();render();break;
