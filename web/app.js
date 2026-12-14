@@ -26,6 +26,7 @@ function exportWorkspace(){
  URL.revokeObjectURL(a.href);
  toast('Workspace exported')
 }
+function persistLocal(workspace){localStorage.setItem(key,JSON.stringify(workspace))}
 function save(){
  if(hosted)cloudSave();
  else try{persistLocal({...db,jobs:db.jobs.filter(j=>!j.fromBoard||db.records[j.id]||db.contacts?.some(c=>c.job===j.id))})}catch{alert('Storage is full or unavailable. These changes are temporary.')}
