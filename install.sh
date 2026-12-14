@@ -9,7 +9,8 @@ if ! "$PY" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 10) else 1)' 2>
 fi
 [ -d .venv ] || "$PY" -m venv .venv
 .venv/bin/python -m pip install --upgrade pip --quiet
-.venv/bin/python -m pip install -r requirements.txt --quiet
+echo "Installing Job2O packages..."
+.venv/bin/python -m pip install -r requirements.txt
 if [ "$(uname)" = "Linux" ] && [ "${JOB2O_SKIP_DEPS:-}" != "1" ]; then
   # Installs the system libraries Chromium needs (asks for sudo).
   .venv/bin/python -m playwright install --with-deps chromium
