@@ -1,0 +1,56 @@
+{
+  "id": "oracle",
+  "name": "Oracle Recruiting / Taleo",
+  "aliases": [
+    "taleo",
+    "oracle cloud",
+    "candidate experience"
+  ],
+  "description": "Oracle Recruiting Cloud (CandidateExperience) and legacy Taleo. Email-first flow with a one-time code.",
+  "match": {
+    "hosts": [
+      "\\.taleo\\.net$",
+      "\\.oraclecloud\\.com$"
+    ],
+    "markers": [
+      "CandidateExperience",
+      "taleo"
+    ],
+    "min_markers": 1
+  },
+  "fields": {
+    "email": [
+      "input[type=email]",
+      "input[id*='email' i]"
+    ],
+    "first_name": [
+      "input[name='firstName']",
+      "input[id*='first-name' i]"
+    ],
+    "last_name": [
+      "input[name='lastName']",
+      "input[id*='last-name' i]"
+    ],
+    "phone": [
+      "input[type=tel]",
+      "input[id*='phone' i]"
+    ],
+    "resume": [
+      "input[type=file]"
+    ]
+  },
+  "steps": {
+    "apply": [
+      "button:has-text('Apply Now')",
+      "a:has-text('Apply Now')"
+    ],
+    "next": [
+      "button:has-text('Next')"
+    ],
+    "submit": [
+      "button:has-text('Submit')"
+    ]
+  },
+  "notes": "A one-time code is emailed; the agent stops there for you.",
+  "verified": false
+}

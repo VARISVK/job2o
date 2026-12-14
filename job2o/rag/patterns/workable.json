@@ -1,0 +1,51 @@
+{
+  "id": "workable",
+  "name": "Workable",
+  "aliases": [],
+  "description": "Workable careers pages. One-page form with optional cover letter text box.",
+  "match": {
+    "hosts": [
+      "(^|\\.)apply\\.workable\\.com$"
+    ],
+    "markers": [
+      "workable"
+    ],
+    "min_markers": 1
+  },
+  "fields": {
+    "first_name": [
+      "input[name='firstname']"
+    ],
+    "last_name": [
+      "input[name='lastname']"
+    ],
+    "email": [
+      "input[name='email']"
+    ],
+    "phone": [
+      "input[name='phone']"
+    ],
+    "city": [
+      "input[name='address']"
+    ],
+    "resume": [
+      "input[data-ui='resume']",
+      "input[type=file]"
+    ],
+    "letter": [
+      "textarea[name='cover_letter']"
+    ]
+  },
+  "steps": {
+    "apply": [
+      "a[data-ui='overview-apply-now']",
+      "button:has-text('Apply for this job')"
+    ],
+    "submit": [
+      "button[data-ui='apply-button']",
+      "button[type=submit]:has-text('Submit')"
+    ]
+  },
+  "notes": "",
+  "verified": false
+}

@@ -1,44 +1,106 @@
-# Job2O 0.3
+# Job2O
 
-For the hosted Firebase version see FIREBASE.md. For the standalone build open LedgerPath.html in Chrome or Edge. The file is self-contained. The sample profile and six vacancies are fictional. Select Set up my profile before entering personal jobs. Saving the first profile clears demo content. Use a private device with synthetic data during testing. Browser storage is unencrypted, scoped to this local file, and can be cleared or lost when moving it. Reset workspace removes the local data for this copy.
+**A free desktop AI assistant that helps ACCA students and affiliates in India apply for jobs.**
 
-## Pilot workflow
+Job2O runs on your own computer. It finds and ranks roles, builds a CV and cover letter for each job, fills in employer application forms for you, and helps you ask for referrals on LinkedIn. You bring your own OpenAI API key, so nothing costs money unless you use AI features, and your data never leaves your machine except to go to OpenAI, LinkedIn and the employer sites you open.
 
-1. Enter verified ACCA status, papers and exemptions, education and project details. Paste CV text or import a plain-text excerpt.
-2. Paste a job description. Use Find skills and verify the suggestions, mandatory skills and experience in months. The percentage measures only confirmed skill overlap. It cannot establish eligibility or PER recognition.
-3. Review missing skills. Confirm existing skills or open the course links. Some links are searches.
-4. Prepare CV uses a deterministic template and places relevant confirmed skills first. Edit the preview, then print to PDF. Preview edits are temporary. Disable print headers and footers.
-5. Review a referral draft and copy it. No messages or applications are sent. Save the role and update each milestone manually. Totals count distinct jobs with each logged event.
+> Job2O never presses the final **Submit** button on a job application. It fills the form, then you check it and submit it yourself.
 
-## Networking
+---
 
-Choose a vacancy, then Networking. For personal vacancies use the LinkedIn searches to find contacts. Add a name and optional LinkedIn profile. Existing connections skip the invitation. Copy and review each draft. Send manually on LinkedIn, attach the saved PDF yourself, and record completed steps with Update status. Referral requests and confirmed referrals sync to early application stages. Counters track conversations per vacancy. One optional reminder appears in the selected role after 48 hours at Referral requested or CV shared. No background notifications or LinkedIn API access are active. Contact data shares the same local storage as the candidate profile.
+## What it does
 
-## Optional public employer feed
+| Feature | How it works |
+|---|---|
+| **Profile and job matching** | Upload your CV (PDF, DOCX or TXT) or type your details. Paste job posts or import them from Greenhouse boards. Each job shows a skill match and eligibility flags. |
+| **CV for each job** | A clean template that puts your confirmed skills for that job first. With an OpenAI key, the AI ranks your skills and certificates for the role. It can only reorder facts you confirmed; it never invents any. |
+| **Cover letters** | A free template letter, or **Write with OpenAI** for a letter tailored to the job. Edit it, save it, download it as a PDF. It is attached automatically when a form asks for one. |
+| **Autofill on any job site** | Opens the job in a live browser inside the app. Detects the portal (Workday, Greenhouse, Lever, SmartRecruiters, iCIMS, Oracle/Taleo, SuccessFactors, Workable, BambooHR, Ashby, Indeed, Naukri, LinkedIn) and fills your details and CV. Questions it can't answer are shown to you. |
+| **Portal pattern RAG** | A local knowledge base of how each job portal is built (field and button selectors), searched before touching the page. It learns new sites as you use it. See [docs/RAG.md](docs/RAG.md). |
+| **Set up LinkedIn** | After you finish your profile, a **Set up LinkedIn** card appears. You sign in on LinkedIn itself. Job2O keeps the session on your computer and never sees your password. |
+| **Referral messages** | Find people at the company, add them as contacts, and send connection notes and referral messages. By default Job2O writes the note and you press Send. Auto-send is opt-in, with daily limits. |
+| **Tracking** | Applications, replies, interviews and follow-up reminders. |
 
-From the extracted source folder, run Python 3.12 with one or more employer-authorized Greenhouse board tokens, replacing BOARD_TOKEN.
+## Quick start
 
-    python collect.py BOARD_TOKEN --watch
+You need **Python 3.10 or newer** ([download](https://www.python.org/downloads/); on Windows tick *Add python.exe to PATH*).
 
-Omit --watch for one fetch. This reads the [Greenhouse public listings endpoint](https://docs.greenhouse.io/job-board.html) hourly and writes leads.json in the current directory. Only use boards permitting this use. Select Import leads and choose that file. Review each lead, replace the board token with the employer name and verify the vacancy on its original page. The file is a current snapshot of successful boards, not an archive. Failed boards log errors. Disable watch with Ctrl+C. No boards are enabled automatically. The filter accepts India in the location or several common city names. Other locations without a country may be missed. Mixed-country roles and unrelated jobs may appear. No automatic vacancy expiry or countrywide coverage is claimed.
+### Windows
 
-## Development
+1. Download this repo (green **Code** button → **Download ZIP**) and unzip it, or `git clone` it.
+2. Double-click **`Install-Job2O.cmd`**. It sets everything up (about 2 minutes, downloads a browser).
+3. Double-click **`Start-Job2O.cmd`**. Job2O opens in your browser at http://127.0.0.1:4174/.
 
-Node 22 and Python 3.12. No external packages required.
+### macOS / Linux
 
-    node build.js
-    node --test
-    python -B -m unittest discover -s tests
+```bash
+git clone https://github.com/VARISVK/job2o.git
+cd job2o
+./install.sh
+./start.sh
+```
 
-Edit src files and rebuild. domain.js owns matching, record transitions and templates. app.js owns browser interactions and storage. collect.py is isolated from candidate information. No API keys belong in HTML.
+Keep the start window open while you use Job2O. Close it (or press Ctrl+C) to stop.
 
-## Engineering brief
+### First steps in the app
 
-Original prompt adapted from [X's project guidance discussion](https://x.com/i/trending/2034641322787881189) and [X's frontend prompting discussion](https://x.com/i/trending/2035150557342834738).
+1. **Upload my CV** or **I don't have a CV** and fill in your profile.
+2. Go to **Settings** and paste your OpenAI API key (optional, for AI features). Get one at [platform.openai.com/api-keys](https://platform.openai.com/api-keys). It is saved only on your computer.
+3. Press **Set up LinkedIn** when the card appears, and sign in on the LinkedIn window.
+4. Add jobs, press **Prepare CV** and **Cover letter**, then **Open live browser** to fill the application.
 
-> Build one testable candidate journey at a time. Write down assumptions, trust boundaries and acceptance checks before changing code. Separate employer feeds, candidate facts and UI. Keep external text inert. Use confirmed skills only. Verify duplicate handling, failures, persistence, narrow screens and PDF output. Keep the page white, headings black, primary actions blue with white labels and secondary actions quiet. Report the checks performed and external services still unverified.
+## LinkedIn: please read
 
-## Before a paid pilot
+LinkedIn's User Agreement does not allow bots or automated messaging, and accounts that send lots of automated invites can be restricted. That is why Job2O works like this:
 
-This is a local prototype. Avoid using real student records until access controls and retention are implemented. The hosted pilot adds Firebase Auth and tested per-user Firestore rules. Next add server-side model routing with usage limits, consent and audit logs. Keep shared listings separate from private profiles. Add a background queue with source-specific retries and stable job IDs. Confirm applications with receipts before counting them. Gmail OAuth, billing at the proposed ₹1,855 monthly price, PDF/DOCX parsing, model calls and live submission integrations are not connected.
+- **Assist mode (default):** Job2O opens the person's profile, writes your note in the box and stops. You read it and press **Send** yourself.
+- **Auto-send (opt-in in Settings):** Job2O presses Send for you, with daily limits (default 15 invites and 25 messages a day) and random pauses. Use it at your own risk.
 
+Your LinkedIn login is stored in a private browser profile inside your Job2O data folder. **Disconnect** on the LinkedIn page deletes it.
+
+## Where your data lives
+
+| What | Where |
+|---|---|
+| Profile, jobs, contacts, letters | Your browser's storage for http://127.0.0.1:4174 (use **Export** to back up) |
+| OpenAI key, settings, LinkedIn session, learned portal patterns, LinkedIn activity log | Data folder: `~/.job2o` (Windows: `C:\Users\<you>\.job2o`). Change it with `JOB2O_HOME`. |
+
+Nothing personal is stored in this repository. `.gitignore` blocks `.env` and other secret files.
+
+## Run 24/7 on a VPS
+
+You can run Job2O on your own server so it is always on. See [docs/VPS.md](docs/VPS.md).
+
+## For developers
+
+```text
+job2o/
+  __main__.py        start the app: python -m job2o
+  server.py          local API (FastAPI) and page assembly
+  config.py          data folder, OpenAI key, settings
+  ai.py              OpenAI calls: CV ranking, cover letters, writing
+  leads.py           optional Greenhouse job feed
+  browser/           live browser session and autofill (Playwright)
+  rag/               portal pattern store + patterns/*.json
+  linkedin/          LinkedIn setup, people search, messages
+web/                 the app UI (plain JS, no build step) + vendor/ libraries
+tests/py, tests/js   tests
+docs/                RAG and VPS guides
+```
+
+```bash
+pip install -r requirements-dev.txt
+python -m playwright install chromium
+python -m unittest discover -s tests/py -t .   # Python tests (includes real browser autofill tests)
+npm test                                       # UI logic tests (Node 22)
+```
+
+Edit files in `web/` and reload the page; there is no build step. Add or fix a job portal by editing a JSON file in `job2o/rag/patterns/` (see [docs/RAG.md](docs/RAG.md)).
+
+## Disclaimer
+
+Job2O helps you apply; it does not guarantee interviews or jobs. Always check what is filled in before you submit, follow each site's terms, and only send information that is true.
+
+## License
+
+[MIT](LICENSE)

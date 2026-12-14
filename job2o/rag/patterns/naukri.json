@@ -1,0 +1,26 @@
+{
+  "id": "naukri",
+  "name": "Naukri",
+  "aliases": [
+    "naukri.com"
+  ],
+  "description": "Naukri.com. Apply uses your Naukri login and a chatbot questionnaire; the profile CV is used.",
+  "match": {
+    "hosts": [
+      "(^|\\.)naukri\\.com$"
+    ],
+    "markers": [
+      "naukri"
+    ],
+    "min_markers": 1
+  },
+  "fields": {},
+  "steps": {
+    "apply": [
+      "#apply-button",
+      "button:has-text('Apply')"
+    ]
+  },
+  "notes": "Requires a Naukri login. Answer chatbot questions in the live view.",
+  "verified": false
+}

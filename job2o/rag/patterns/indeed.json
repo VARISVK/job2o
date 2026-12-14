@@ -1,0 +1,56 @@
+{
+  "id": "indeed",
+  "name": "Indeed",
+  "aliases": [
+    "indeed apply"
+  ],
+  "description": "Indeed job posts and Indeed Apply (smartapply.indeed.com).",
+  "match": {
+    "hosts": [
+      "(^|\\.)indeed\\.com$",
+      "(^|\\.)smartapply\\.indeed\\.com$"
+    ],
+    "markers": [
+      "indeed"
+    ],
+    "min_markers": 1
+  },
+  "fields": {
+    "full_name": [
+      "input[name='fullName']"
+    ],
+    "first_name": [
+      "input[name='firstName']"
+    ],
+    "last_name": [
+      "input[name='lastName']"
+    ],
+    "email": [
+      "input[name='email']"
+    ],
+    "phone": [
+      "input[name='phoneNumber']",
+      "input[type=tel]"
+    ],
+    "city": [
+      "input[name='location']"
+    ],
+    "resume": [
+      "input[type=file]"
+    ]
+  },
+  "steps": {
+    "apply": [
+      "#indeedApplyButton",
+      "button:has-text('Apply now')"
+    ],
+    "next": [
+      "button:has-text('Continue')"
+    ],
+    "submit": [
+      "button:has-text('Submit your application')"
+    ]
+  },
+  "notes": "",
+  "verified": false
+}

@@ -1,0 +1,83 @@
+{
+  "id": "linkedin",
+  "name": "LinkedIn",
+  "aliases": [
+    "easy apply"
+  ],
+  "description": "LinkedIn job posts (Easy Apply modal) and people pages for referral messages.",
+  "match": {
+    "hosts": [
+      "(^|\\.)linkedin\\.com$"
+    ],
+    "markers": [],
+    "min_markers": 1
+  },
+  "fields": {
+    "phone": [
+      "input[id*='phoneNumber' i]"
+    ],
+    "resume": [
+      "input[type=file][id*='upload' i]",
+      "input[type=file]"
+    ]
+  },
+  "steps": {
+    "apply": [
+      "button.jobs-apply-button",
+      "button[aria-label^='Easy Apply']"
+    ],
+    "next": [
+      "button[aria-label='Continue to next step']",
+      "button[aria-label='Review your application']"
+    ],
+    "submit": [
+      "button[aria-label='Submit application']"
+    ]
+  },
+  "network": {
+    "signed_in": [
+      "#global-nav",
+      "img.global-nav__me-photo"
+    ],
+    "people_result": [
+      "div.search-results-container li a[href*='/in/']",
+      "a[href*='linkedin.com/in/']"
+    ],
+    "connect": [
+      "main button[aria-label^='Invite'][aria-label$='to connect']",
+      "main button:has-text('Connect')"
+    ],
+    "more": [
+      "main button[aria-label='More actions']"
+    ],
+    "menu_connect": [
+      "div[aria-label^='Invite'][aria-label$='to connect']",
+      "div[role='button']:has-text('Connect')"
+    ],
+    "add_note": [
+      "button[aria-label='Add a note']"
+    ],
+    "note_box": [
+      "textarea[name='message']",
+      "#custom-message"
+    ],
+    "send_invite": [
+      "button[aria-label='Send invitation']",
+      "button[aria-label='Send now']"
+    ],
+    "message": [
+      "main button[aria-label^='Message']",
+      "main a[href*='/messaging/compose']"
+    ],
+    "message_box": [
+      "div.msg-form__contenteditable[contenteditable='true']",
+      "div[role='textbox'][contenteditable='true']"
+    ],
+    "send_message": [
+      "button.msg-form__send-button",
+      "button[type='submit']:has-text('Send')"
+    ]
+  },
+  "notes": "LinkedIn changes its markup often. Selectors that work are learned automatically.",
+  "verified": false
+}

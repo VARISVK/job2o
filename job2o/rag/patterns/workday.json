@@ -1,0 +1,63 @@
+{
+  "id": "workday",
+  "name": "Workday",
+  "aliases": [
+    "myworkdayjobs",
+    "wd"
+  ],
+  "description": "Workday recruiting. Multi-step wizard; most tenants require creating an account or signing in first.",
+  "match": {
+    "hosts": [
+      "\\.myworkdayjobs\\.com$",
+      "\\.myworkdaysite\\.com$",
+      "\\.workday\\.com$"
+    ],
+    "markers": [
+      "data-automation-id",
+      "myworkdayjobs"
+    ],
+    "min_markers": 2
+  },
+  "fields": {
+    "first_name": [
+      "[data-automation-id='legalNameSection_firstName']",
+      "input[id$='legalName--firstName']"
+    ],
+    "last_name": [
+      "[data-automation-id='legalNameSection_lastName']",
+      "input[id$='legalName--lastName']"
+    ],
+    "email": [
+      "[data-automation-id='email']",
+      "input[id$='--email']"
+    ],
+    "phone": [
+      "[data-automation-id='phone-number']",
+      "input[id$='phoneNumber']"
+    ],
+    "city": [
+      "[data-automation-id='addressSection_city']",
+      "input[id$='address--city']"
+    ],
+    "resume": [
+      "[data-automation-id='file-upload-input-ref']",
+      "input[type=file]"
+    ]
+  },
+  "steps": {
+    "apply": [
+      "[data-automation-id='adventureButton']",
+      "[data-automation-id='applyManually']"
+    ],
+    "next": [
+      "[data-automation-id='bottom-navigation-next-button']",
+      "button[data-automation-id='pageFooterNextButton']"
+    ],
+    "submit": [
+      "[data-automation-id='bottom-navigation-next-button']:has-text('Submit')",
+      "button:has-text('Submit')"
+    ]
+  },
+  "notes": "The agent stops at sign-in pages. Sign in yourself in the live view, then continue.",
+  "verified": false
+}

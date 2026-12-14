@@ -1,0 +1,46 @@
+import unittest
+
+from fastapi.testclient import TestClient
+
+from job2o import server
+from tests.py.helpers import temp_home
+
+ORIGIN = {'Origin': 'http://127.0.0.1:4174', 'Host': '127.0.0.1:4174'}
+
+
+class ServerTest(unittest.TestCase):
+    def setUp(self):
+        temp_home(self)
+        server.configure('127.0.0.1', 4174)
+        self.client = TestClient(server.app, base_url='http://127.0.0.1:4174')
+
+    def test_page_bundles_all_modules(self):
+        res = self.client.get('/')
+        self.assertEqual(res.status_code, 200)
+        for marker in ('function settingsPage', 'function linkedinPage', 'function letterPanel', 'window.cvAI=false'):
+            self.assertIn(marker, res.text)
+        self.assertNotIn('/*JS*/', res.text)
+
+    def test_rejects_foreign_host_and_cross_site_post(self):
+        self.assertEqual(self.client.get('/', headers={'Host': 'evil.example:4174'}).status_code, 403)
+        res = self.client.post('/api/settings', json={}, headers={'Origin': 'https://evil.example', 'Host': '127.0.0.1:4174'})
+        self.assertEqual(res.status_code, 403)
+
+    def test_settings_round_trip_hides_key(self):
+        res = self.client.post('/api/settings', json={'openai_key': 'sk-' + 'b' * 40, 'linkedin_mode': 'assist'}, headers=ORIGIN)
+        self.assertEqual(res.status_code, 200)
+        body = res.json()
+        self.assertTrue(body['has_key'])
+        self.assertNotIn('b' * 20, res.text)
+        self.assertEqual(body['key_hint'], '…bbbb')
+
+    def test_ai_needs_key(self):
+        res = self.client.post('/cover-letter', json={'profile': {}, 'job': {}}, headers=ORIGIN)
+        self.assertEqual(res.status_code, 503)
+
+    def test_rag_search(self):
+        res = self.client.get('/api/rag/search', params={'q': 'greenhouse resume upload'})
+        self.assertEqual(res.json()['results'][0]['portal'], 'greenhouse')
+
+    def test_computer_rejects_bad_token(self):
+        self.assertEqual(self.client.post('/computer', json={'action': 'poll', 'token': 'x'}, headers=ORIGIN).status_code, 400)

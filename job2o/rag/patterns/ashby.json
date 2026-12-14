@@ -1,0 +1,47 @@
+{
+  "id": "ashby",
+  "name": "Ashby",
+  "aliases": [
+    "ashbyhq"
+  ],
+  "description": "Ashby job boards. Application tab next to the overview.",
+  "match": {
+    "hosts": [
+      "(^|\\.)jobs\\.ashbyhq\\.com$"
+    ],
+    "markers": [
+      "ashbyhq"
+    ],
+    "min_markers": 1
+  },
+  "fields": {
+    "full_name": [
+      "#_systemfield_name"
+    ],
+    "email": [
+      "#_systemfield_email"
+    ],
+    "phone": [
+      "input[type=tel]"
+    ],
+    "linkedin": [
+      "input[name*='linkedin' i]"
+    ],
+    "resume": [
+      "#_systemfield_resume",
+      "input[type=file]"
+    ]
+  },
+  "steps": {
+    "apply": [
+      "a:has-text('Apply for this Job')",
+      "button:has-text('Apply')"
+    ],
+    "submit": [
+      "button.ashby-application-form-submit-button",
+      "button:has-text('Submit Application')"
+    ]
+  },
+  "notes": "",
+  "verified": false
+}

@@ -1,0 +1,59 @@
+{
+  "id": "smartrecruiters",
+  "name": "SmartRecruiters",
+  "aliases": [],
+  "description": "SmartRecruiters job ads with a one-page application.",
+  "match": {
+    "hosts": [
+      "(^|\\.)(jobs|careers)\\.smartrecruiters\\.com$"
+    ],
+    "markers": [
+      "smartrecruiters"
+    ],
+    "min_markers": 1
+  },
+  "fields": {
+    "first_name": [
+      "#first-name-input",
+      "input[name='firstName']"
+    ],
+    "last_name": [
+      "#last-name-input",
+      "input[name='lastName']"
+    ],
+    "email": [
+      "#email-input",
+      "input[name='email']"
+    ],
+    "phone": [
+      "#phone-number-input",
+      "input[name='phoneNumber']"
+    ],
+    "city": [
+      "#location-input",
+      "input[name='location']"
+    ],
+    "linkedin": [
+      "input[name='linkedin']"
+    ],
+    "resume": [
+      "input[type=file][data-test*='resume' i]",
+      "input[type=file]"
+    ]
+  },
+  "steps": {
+    "apply": [
+      "a#st-apply",
+      "button:has-text(\"I'm interested\")"
+    ],
+    "next": [
+      "button:has-text('Next')"
+    ],
+    "submit": [
+      "button[data-test='footer-submit']",
+      "button:has-text('Submit')"
+    ]
+  },
+  "notes": "",
+  "verified": false
+}

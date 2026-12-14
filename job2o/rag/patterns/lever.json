@@ -1,0 +1,49 @@
+{
+  "id": "lever",
+  "name": "Lever",
+  "aliases": [],
+  "description": "Lever postings. Apply page at /apply with one long form.",
+  "match": {
+    "hosts": [
+      "(^|\\.)jobs\\.(eu\\.)?lever\\.co$"
+    ],
+    "markers": [
+      "lever.co",
+      "postings-btn"
+    ],
+    "min_markers": 2
+  },
+  "fields": {
+    "full_name": [
+      "input[name='name']"
+    ],
+    "email": [
+      "input[name='email']"
+    ],
+    "phone": [
+      "input[name='phone']"
+    ],
+    "city": [
+      "input[name='location']"
+    ],
+    "linkedin": [
+      "input[name='urls[LinkedIn]']"
+    ],
+    "resume": [
+      "input[name='resume']",
+      "#resume-upload-input"
+    ]
+  },
+  "steps": {
+    "apply": [
+      "a.postings-btn[href$='/apply']",
+      "a:has-text('Apply for this job')"
+    ],
+    "submit": [
+      "#btn-submit",
+      "button[type=submit]:has-text('Submit application')"
+    ]
+  },
+  "notes": "No account needed. hCaptcha may appear on submit.",
+  "verified": false
+}

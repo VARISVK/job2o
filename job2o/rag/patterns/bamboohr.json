@@ -1,0 +1,49 @@
+{
+  "id": "bamboohr",
+  "name": "BambooHR",
+  "aliases": [],
+  "description": "BambooHR careers sites.",
+  "match": {
+    "hosts": [
+      "\\.bamboohr\\.com$"
+    ],
+    "markers": [
+      "bamboohr"
+    ],
+    "min_markers": 1
+  },
+  "fields": {
+    "first_name": [
+      "#firstName"
+    ],
+    "last_name": [
+      "#lastName"
+    ],
+    "email": [
+      "#email"
+    ],
+    "phone": [
+      "#phone"
+    ],
+    "city": [
+      "#city"
+    ],
+    "linkedin": [
+      "input[name*='linkedin' i]"
+    ],
+    "resume": [
+      "input[type=file][name*='resume' i]",
+      "input[type=file]"
+    ]
+  },
+  "steps": {
+    "apply": [
+      "button:has-text('Apply for This Job')"
+    ],
+    "submit": [
+      "button:has-text('Submit Application')"
+    ]
+  },
+  "notes": "",
+  "verified": false
+}

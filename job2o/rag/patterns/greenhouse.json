@@ -1,0 +1,67 @@
+{
+  "id": "greenhouse",
+  "name": "Greenhouse",
+  "aliases": [
+    "grnhse"
+  ],
+  "description": "Greenhouse job boards. Single-page form below the job post, sometimes embedded in an iframe on the employer site.",
+  "match": {
+    "hosts": [
+      "(^|\\.)boards\\.greenhouse\\.io$",
+      "(^|\\.)job-boards\\.greenhouse\\.io$"
+    ],
+    "markers": [
+      "grnhse_app",
+      "boards.greenhouse.io/embed",
+      "greenhouse.io"
+    ],
+    "min_markers": 1
+  },
+  "fields": {
+    "first_name": [
+      "#first_name",
+      "input[name='job_application[first_name]']"
+    ],
+    "last_name": [
+      "#last_name",
+      "input[name='job_application[last_name]']"
+    ],
+    "email": [
+      "#email",
+      "input[name='job_application[email]']"
+    ],
+    "phone": [
+      "#phone",
+      "input[name='job_application[phone]']"
+    ],
+    "city": [
+      "#candidate-location",
+      "#job_application_location"
+    ],
+    "linkedin": [
+      "input[aria-label*='LinkedIn' i]",
+      "input[id*='linkedin' i]"
+    ],
+    "resume": [
+      "input[type=file]#resume",
+      "input[type=file][id*='resume' i]"
+    ],
+    "letter": [
+      "input[type=file]#cover_letter",
+      "input[type=file][id*='cover' i]"
+    ]
+  },
+  "steps": {
+    "apply": [
+      "#apply_button",
+      "a[href='#app']",
+      "button:has-text('Apply')"
+    ],
+    "submit": [
+      "#submit_app",
+      "button[type=submit]:has-text('Submit')"
+    ]
+  },
+  "notes": "No account needed. Location is often an autocomplete; pick the suggestion after typing.",
+  "verified": false
+}

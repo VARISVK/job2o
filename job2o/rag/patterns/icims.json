@@ -1,0 +1,52 @@
+{
+  "id": "icims",
+  "name": "iCIMS",
+  "aliases": [],
+  "description": "iCIMS career portals. Form usually inside an iframe; account or email step first.",
+  "match": {
+    "hosts": [
+      "\\.icims\\.com$"
+    ],
+    "markers": [
+      "icims_content_iframe",
+      "icims"
+    ],
+    "min_markers": 1
+  },
+  "fields": {
+    "email": [
+      "#email",
+      "input[name='email']"
+    ],
+    "first_name": [
+      "#firstName",
+      "input[name*='FirstName' i]"
+    ],
+    "last_name": [
+      "#lastName",
+      "input[name*='LastName' i]"
+    ],
+    "phone": [
+      "input[name*='Phone' i]"
+    ],
+    "resume": [
+      "input[type=file]"
+    ]
+  },
+  "steps": {
+    "apply": [
+      "a.iCIMS_ApplyOnlineButton",
+      "a:has-text('Apply for this job online')"
+    ],
+    "next": [
+      "button:has-text('Next')",
+      "input[value='Next']"
+    ],
+    "submit": [
+      "input[type=submit][value*='Submit' i]",
+      "button:has-text('Submit')"
+    ]
+  },
+  "notes": "",
+  "verified": false
+}
