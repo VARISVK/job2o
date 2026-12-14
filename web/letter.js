@@ -9,7 +9,7 @@ function letterPanel(){
  if(!j)return;
  openBox('Cover letter',`<p class="muted">${esc(j.title+' · '+j.company)}</p>
  <label>Edit before using. Paragraphs are separated by a blank line.<textarea id="letterText" rows="18">${esc(letterParts(p,j).join('\n\n'))}</textarea></label>
- <div class="chips space">${window.cvAI?'<button class="primary" id="letterAI">Write with OpenAI</button>':btn('settings','Add OpenAI key for tailored letters')}
+ <div class="chips space">${window.cvAI?'<button class="primary" id="letterAI">Write with OpenAI</button>':btn('settings','Add your OpenAI key to write a tailored letter','primary')}
  <button id="letterSave">Save</button><button id="letterPDF">Download PDF</button><button id="letterReset" class="plain">Back to template</button></div>
  <p id="letterState" role="status" class="muted space">${window.cvAI?'Writing with OpenAI uses your API credits and only your confirmed profile facts.':'This is the free template letter.'}</p>`);
  const area=$('#letterText'),state=$('#letterState');

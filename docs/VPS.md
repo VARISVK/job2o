@@ -1,8 +1,9 @@
 # Running Job2O on a VPS
 
-Job2O is a desktop app, but you can run it on your own Linux server (any
-provider, 2 GB RAM or more) if you want it available all the time. You pay
-for the server yourself; Job2O stays free.
+Job2O is a desktop app, but for 24/7 work (nightly job checks, autofill and
+LinkedIn follow-ups that continue while your laptop is off) we recommend a
+**paid VPS**: any Linux provider, 2 GB RAM or more, usually about ₹400–800 a
+month. You pay the provider and OpenAI directly; Job2O stays free.
 
 > Never open port 4174 to the internet. The app controls a browser and holds
 > your OpenAI key. Reach it through an SSH tunnel as shown below.

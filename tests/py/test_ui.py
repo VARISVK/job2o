@@ -60,3 +60,13 @@ class UITest(unittest.TestCase):
         self.page.click('button[data-action=letter]')
         self.page.click('#letterSave')
         self.assertEqual(self.problems, [])
+
+    def test_tailor_without_key_points_to_settings(self):
+        self.page.evaluate("()=>{db.demo=false;save()}")
+        self.page.click('button[data-action=cv]')
+        self.page.click('#modal [data-action=tailor]')
+        self.assertIn('OpenAI API key', self.page.inner_text('#cvState'))
+        self.page.click('#cvState [data-action=settings]')
+        self.assertEqual(self.page.evaluate("()=>document.querySelector('h1').innerText"), 'Settings')
+        self.assertFalse(self.page.evaluate("()=>document.querySelector('#modal').open"))
+        self.assertEqual(self.problems, [])

@@ -13,7 +13,7 @@ Job2O runs on your own computer. It finds and ranks roles, builds a CV and cover
 | Feature | How it works |
 |---|---|
 | **Profile and job matching** | Upload your CV (PDF, DOCX or TXT) or type your details. Paste job posts or import them from Greenhouse boards. Each job shows a skill match and eligibility flags. |
-| **CV for each job** | A clean template that puts your confirmed skills for that job first. With an OpenAI key, the AI ranks your skills and certificates for the role. It can only reorder facts you confirmed; it never invents any. |
+| **Tailor-made CV for each job** | Press **Prepare CV**, then **Tailor with OpenAI**. Job2O sends the job post and your *confirmed* skills and certificates to OpenAI, which ranks them for that role and the CV's summary and credential order are rebuilt. It can only reorder facts you confirmed; it never invents any. This needs your own OpenAI key (Settings); without one you still get the free template CV. |
 | **Cover letters** | A free template letter, or **Write with OpenAI** for a letter tailored to the job. Edit it, save it, download it as a PDF. It is attached automatically when a form asks for one. |
 | **Autofill on any job site** | Opens the job in a live browser inside the app. Detects the portal (Workday, Greenhouse, Lever, SmartRecruiters, iCIMS, Oracle/Taleo, SuccessFactors, Workable, BambooHR, Ashby, Indeed, Naukri, LinkedIn) and fills your details and CV. Questions it can't answer are shown to you. |
 | **Portal pattern RAG** | A local knowledge base of how each job portal is built (field and button selectors), searched before touching the page. It learns new sites as you use it. See [docs/RAG.md](docs/RAG.md). |
@@ -67,9 +67,9 @@ Your LinkedIn login is stored in a private browser profile inside your Job2O dat
 
 Nothing personal is stored in this repository. `.gitignore` blocks `.env` and other secret files.
 
-## Run 24/7 on a VPS
+## Run 24/7 on a paid VPS (recommended)
 
-You can run Job2O on your own server so it is always on. See [docs/VPS.md](docs/VPS.md).
+On your own computer Job2O only works while the PC is on and the start window is open. For nightly job searches, form filling and LinkedIn follow-ups that never stop, **run it on a paid VPS**: a small Linux server with 2 GB RAM or more, typically about ₹400–800 a month from any provider. You pay the provider directly and bring your own OpenAI key, so Job2O itself stays free. Step-by-step guide: [docs/VPS.md](docs/VPS.md).
 
 ## For developers
 

@@ -30,6 +30,9 @@ async function settingsPage(){
  <p class="muted">Greenhouse board tokens to check every hour for ACCA and finance roles in India, separated by commas. Example: a company whose jobs are at boards.greenhouse.io/<b>examplefirm</b> has the token examplefirm.</p>
  <label>Board tokens<input id="boards" value="${esc(s.greenhouse_boards.join(', '))}" maxlength="1200"></label>
  <div class="chips space"><button id="saveBoards">Save feeds</button></div><p id="boardsSaved" role="status" class="muted space"></p></section>
+ <section class="panel"><h2>Run Job2O 24/7 (recommended)</h2>
+ <p class="muted space">Job2O only works while this computer is on and the black window is open. For nightly job searching, automatic form filling and LinkedIn follow-ups that never stop, run it on a <b>paid VPS</b> (a small Linux server, usually about ₹400–800 a month with 2 GB RAM or more). You pay the provider directly; Job2O stays free.</p>
+ <p class="space"><a href="https://github.com/VARISVK/job2o/blob/main/docs/VPS.md" target="_blank" rel="noopener noreferrer">Step-by-step VPS guide</a></p></section>
  <section class="panel"><h2>Your data</h2>
  <p class="muted">Your profile, jobs, contacts and letters are saved in this browser. Export a backup file, or import one on another computer or browser.</p>
  <div class="chips space"><button data-action="export">Export backup</button><button type="button" id="importBtn">Import backup</button><input type="file" id="importFile" accept=".json,application/json" style="display:none"></div>

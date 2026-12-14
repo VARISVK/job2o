@@ -335,9 +335,9 @@ function cv(){
   cloudSave()
  }
  openBox('CV preview',`<p class="muted space">Review the text before applying. Save your PDF before closing this preview.</p>
- ${window.pdfMake?`<div class="chips space">${window.cvAI?btn('tailor','Tailor with OpenAI','primary'):''}${btn('makepdf','Create PDF')}<button type="button" id="cvPreviewFile" hidden>View my CV</button><a id="cvFile" class="btn" hidden>Download PDF</a>${window.localComputer?'<button type="button" data-action="computer" id="cvComputer" hidden>Live Computer</button>':''}${!applied(db.records[j.id])?'<button type="button" id="cvNext" data-action="route" hidden>Continue to application</button>':''}</div>
+ ${window.pdfMake?`<div class="chips space">${btn('tailor','Tailor with OpenAI','primary')}${btn('makepdf','Create PDF')}<button type="button" id="cvPreviewFile" hidden>View my CV</button><a id="cvFile" class="btn" hidden>Download PDF</a>${window.localComputer?'<button type="button" data-action="computer" id="cvComputer" hidden>Live Computer</button>':''}${!applied(db.records[j.id])?'<button type="button" id="cvNext" data-action="route" hidden>Continue to application</button>':''}</div>
  <div class="cvSteps" id="cvSteps" hidden><span>Profile &amp; role</span><span id="draftStage">OpenAI draft</span><span>Build PDF</span></div>
- <p role="status" class="muted space" id="cvState">${window.cvAI?'Only OpenAI tailoring uses API credits. ':''}Create PDF uses the current preview.</p>`:''}
+ <p role="status" class="muted space" id="cvState">${window.cvAI?'Only OpenAI tailoring uses API credits. ':'Tailoring needs your own OpenAI API key (free app, you pay OpenAI directly). '}Create PDF uses the current preview.</p>`:''}
  <article class="cv section" contenteditable="plaintext-only" spellcheck="false"><h2>${esc(p.name)}</h2><p>${esc(p.email)} · ${esc(p.city)}</p>
  <h3>Professional profile</h3><p id="cvIntro">${esc(draft.summary)}</p>
  <h3>Qualifications</h3><p>${esc(p.papers)}<br>${esc(p.education)}</p>
@@ -348,6 +348,7 @@ function cv(){
 async function tailorCV(button){
  const j=active(),p=db.profile,status=$('#cvState'),article=modal.querySelector('.cv');
  const intro=$('#cvIntro'),work=$('#cvWork'),heading=$('#cvHeading');
+ if(!window.cvAI){status.innerHTML='Tailored CVs use AI. Add your own OpenAI API key first: '+'<button type="button" class="plain" data-action="settings">Open Settings</button>. Cost is usually a few paise per CV. You can still create the free template PDF.';return}
  if(!p.skills.length&&!certList(p).length){
   status.textContent='Confirm skills or certificates in Edit profile before using AI. You can still create a free PDF.';return
  }
@@ -397,7 +398,7 @@ document.addEventListener('click',async e=>{
   const job=db.jobs.find(x=>applied(db.records[x.id]));
   if(job)selected=job.id
  }
- if(['jobs','network','tracker','followups','linkedin','settings'].includes(a)){page=a;render();return}
+ if(['jobs','network','tracker','followups','linkedin','settings'].includes(a)){if(modal.open)modal.close();page=a;render();return}
  switch(a){
  case 'close':modal.close();break;
  case 'studio':if(window.hasStudio&&!db.demo)recordingStudio();break;
