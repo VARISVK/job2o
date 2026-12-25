@@ -10,7 +10,7 @@ import json
 import re
 
 from . import launch_options
-from .safety import public_https
+from .safety import public_host, public_https
 
 EXTRACT = r"""() => ({
   ld: [...document.querySelectorAll('script[type="application/ld+json"]')].map(s => s.textContent).slice(0, 12),
@@ -88,6 +88,9 @@ def read(url: str) -> dict:
                 page.wait_for_function('() => document.body && document.body.innerText.trim().length > 200', timeout=12000)
             except Exception:
                 pass
+            # Request routing does not see redirects, so check where the page ended up.
+            if not public_host(page.url):
+                raise ValueError('That link leads to a private address.')
             final = page.url if public_https(page.url) else url
             return parse(page.evaluate(EXTRACT), final)
         finally:

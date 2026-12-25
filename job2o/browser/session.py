@@ -20,7 +20,7 @@ from .. import config
 from ..rag.store import store
 from . import fields as F
 from . import launch_options
-from .safety import public_https
+from .safety import public_host, public_https
 
 WIDTH, HEIGHT = 1280, 820
 KEYS = {'Enter', 'Backspace', 'Delete', 'Tab', 'Shift+Tab', 'Escape', 'ArrowDown', 'ArrowUp', 'ArrowLeft',
@@ -143,6 +143,7 @@ class LiveSession(threading.Thread):
             page.wait_for_function('() => document.body && document.body.innerText.trim()', timeout=30000)
         except Exception:
             pass
+        self._leave_private_page()
         portal = store().detect(page.url, self._html())
         self.portal = portal
         self.emit(portal=portal['name'] if portal else '')
@@ -230,9 +231,19 @@ class LiveSession(threading.Thread):
         if self.stopping:
             raise Stop()
 
+    def _leave_private_page(self) -> None:
+        """Request routing does not see redirects, so never show a private page we landed on."""
+        url = self.page.url
+        if url.startswith(('http:', 'https:')) and not public_host(url):
+            self.page.goto('about:blank')
+            self._last_frame = ''
+            self.emit(frame='')
+            self.report('Blocked a redirect to a private address.')
+
     def frame(self) -> None:
         page = self.page
         try:
+            self._leave_private_page()
             info = page.evaluate('() => ({title: document.title.slice(0, 140), scrollY: window.scrollY, ready: !!document.body?.innerText.trim()})')
             if not info['ready']:
                 return

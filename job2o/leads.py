@@ -220,7 +220,7 @@ class Feed:
 
     def status(self) -> dict:
         sources = [{'id': k, 'ok': not v.get('stale'), 'count': len(v['rows']), 'error': self.errors.get(k, '')}
-                   for k, v in sorted(self.snapshots.items())]
+                   for k, v in sorted(dict(self.snapshots).items())]
         return {'refreshing': self.refreshing, 'last_run': self.last_run, 'sources': sources,
                 'roles': sum(s['count'] for s in sources if s['ok']),
                 'reachable': sum(1 for s in sources if s['ok']), 'total': len(sources),

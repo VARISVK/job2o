@@ -3,9 +3,31 @@ from __future__ import annotations
 
 import ipaddress
 import re
+import socket
 from urllib.parse import urlsplit
 
 SIGN_IN = re.compile(r'(^|/)(login|sign-?in|oauth|password|verify|authenticate|authentication)(/|$)', re.I)
+
+
+def public_host(url: str) -> bool:
+    """False for localhost, private networks and names that resolve to them."""
+    try:
+        host = (urlsplit(url).hostname or '').lower().rstrip('.')
+    except ValueError:
+        return False
+    if '.' not in host and ':' not in host:
+        return False
+    if re.search(r'(^|\.)(localhost|local|internal|lan|home|corp)$', host):
+        return False
+    try:
+        return ipaddress.ip_address(host).is_global
+    except ValueError:
+        pass
+    try:
+        found = socket.getaddrinfo(host, None)
+    except (OSError, UnicodeError):
+        return True  # it does not resolve here, so the browser cannot reach it either
+    return all(ipaddress.ip_address(info[4][0].split('%')[0]).is_global for info in found)
 
 
 def public_https(url: str) -> bool:
@@ -14,21 +36,14 @@ def public_https(url: str) -> bool:
         u = urlsplit(url)
     except ValueError:
         return False
-    host = (u.hostname or '').lower()
-    if u.scheme != 'https' or not host or u.username or u.password or '.' not in host:
+    if u.scheme != 'https' or u.username or u.password:
         return False
     try:
         if u.port not in (None, 443):
             return False
     except ValueError:
         return False
-    if re.search(r'(^|\.)(localhost|local|internal|lan|home|corp)$', host):
-        return False
-    try:
-        ip = ipaddress.ip_address(host.strip('[]'))
-        return ip.is_global
-    except ValueError:
-        return True
+    return public_host(url)
 
 
 def sign_in_page(url: str) -> bool:

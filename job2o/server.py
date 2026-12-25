@@ -45,6 +45,9 @@ async def guard(request: Request, call_next):
     host = request.headers.get('host', '')
     if ALLOWED_HOSTS and host not in ALLOWED_HOSTS:
         return reply({}, 403)
+    # Other sites may link to the app, but not call its API (searches can spend the OpenAI key).
+    if request.url.path != '/' and request.headers.get('sec-fetch-site') in ('cross-site', 'same-site'):
+        return reply({}, 403)
     if request.method == 'POST':
         origin = request.headers.get('origin', '')
         if origin.split('://', 1)[-1] not in ALLOWED_HOSTS or \
@@ -163,7 +166,7 @@ async def cover_letter(request: Request):
 
 @app.get('/leads')
 def get_leads():
-    return reply(leads.feed.snapshots)
+    return reply(dict(leads.feed.snapshots))
 
 
 @app.get('/api/jobs/status')

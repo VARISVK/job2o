@@ -27,6 +27,13 @@ class ServerTest(unittest.TestCase):
         res = self.client.post('/api/settings', json={}, headers={'Origin': 'https://evil.example', 'Host': '127.0.0.1:4174'})
         self.assertEqual(res.status_code, 403)
 
+    def test_rejects_cross_site_reads_of_the_api(self):
+        for site in ('cross-site', 'same-site'):
+            res = self.client.get('/api/rag/search', params={'q': 'resume'}, headers={'Sec-Fetch-Site': site})
+            self.assertEqual(res.status_code, 403, site)
+        self.assertEqual(self.client.get('/', headers={'Sec-Fetch-Site': 'cross-site'}).status_code, 200)
+        self.assertEqual(self.client.get('/api/health', headers={'Sec-Fetch-Site': 'same-origin'}).status_code, 200)
+
     def test_settings_round_trip_hides_key(self):
         res = self.client.post('/api/settings', json={'openai_key': 'sk-' + 'b' * 40, 'linkedin_mode': 'assist'}, headers=ORIGIN)
         self.assertEqual(res.status_code, 200)
