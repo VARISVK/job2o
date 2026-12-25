@@ -75,6 +75,23 @@ class AutofillTest(unittest.TestCase):
         self.assertIn('PDF attached', s.state['note'])
         self.assertIn('Submit yourself', s.state['note'])
 
+    def test_never_submits_when_filling_again(self):
+        html = ('<form onsubmit="window.sent=1;return false"><label>Full name<input id="name"></label>'
+                '<label>Email<input type="email" id="email"></label><label>Notice period?<input id="q1"></label>'
+                '<button>Apply</button></form>')
+        s, page = self.run_fill(html, 'https://boards.greenhouse.io/acme/jobs/3')
+        s.job['answers'] = [{'label': 'Notice period?', 'value': '30 days'}]
+        s.fill()
+        s.fill()
+        self.assertEqual(page.input_value('#q1'), '30 days')
+        self.assertIsNone(page.evaluate('window.sent'))
+
+    def test_never_clicks_apply_inside_a_filled_form(self):
+        html = ('<form onsubmit="window.sent=1;return false"><input type="email" value="a@example.org">'
+                '<button>Apply</button></form>')
+        _, page = self.run_fill(html, 'https://boards.greenhouse.io/acme/jobs/4')
+        self.assertIsNone(page.evaluate('window.sent'))
+
     def test_unknown_site_is_learned(self):
         url = 'https://careers.unknown-firm.example/apply'
         s, page = self.run_fill(UNKNOWN, url)

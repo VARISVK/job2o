@@ -40,6 +40,17 @@ def _esc(text) -> str:
     return str(text).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')[:200]
 
 
+# True for a control inside a form with fields to fill: clicking it could submit the application.
+SUBMITS_FORM = '''e => {
+ const form = e.form || e.closest('form,[role="form"]');
+ return !!form && !!form.querySelector(
+   'input:not([type=hidden]):not([type=submit]):not([type=button]):not([type=search]), textarea, select');
+}'''
+# True when contact details or a file are already in place, with or without a <form>.
+FORM_STARTED = '''() => [...document.querySelectorAll('input')].some(
+ e => (['email', 'tel'].includes(e.type) && e.value) || (e.type === 'file' && e.files.length))'''
+
+
 class Stop(Exception):
     pass
 
@@ -65,6 +76,7 @@ class LiveSession(threading.Thread):
         self.state = dict(mode='starting', note='Launching browser', frame='', history=[], questions=[])
         self.page = None
         self._last_frame = ''
+        self._form_url = None
 
     # ------------------------------------------------------------ state
     def emit(self, **event) -> None:
@@ -281,7 +293,7 @@ class LiveSession(threading.Thread):
         for frame in page.frames:
             for selector in store().selectors(self.portal, page.url, step):
                 el = self._visible_one(frame, selector)
-                if el:
+                if el and not (step == 'apply' and el.evaluate(SUBMITS_FORM)):
                     el.scroll_into_view_if_needed()
                     el.click(timeout=3500)
                     return True
@@ -289,7 +301,7 @@ class LiveSession(threading.Thread):
             for role in ('button', 'link'):
                 loc = page.get_by_role(role, name=re.compile(F.APPLY_TEXT, re.I))
                 try:
-                    if loc.count() >= 1 and loc.first.is_visible():
+                    if loc.count() >= 1 and loc.first.is_visible() and not loc.first.evaluate(SUBMITS_FORM):
                         href = loc.first.get_attribute('href') or ''
                         if href and not href.startswith('#') and not public_https(urljoin(page.url, href)):
                             continue
@@ -331,7 +343,8 @@ class LiveSession(threading.Thread):
                     continue
                 break
         useful = [r for r in rows if r['kind'] in ('first_name', 'last_name', 'full_name', 'email', 'resume')]
-        if not useful:
+        # A form filled earlier only has its unanswered questions left.
+        if not useful and self._form_url != self.page.url:
             return []
         # Keep one control per kind; duplicate questions are left for the user.
         seen, unique = {}, []
@@ -343,6 +356,17 @@ class LiveSession(threading.Thread):
             if seen[key] == 1:
                 unique.append(r)
         return unique
+
+    def _form_started(self) -> bool:
+        if self._form_url == self.page.url:
+            return True
+        for frame in self.page.frames:
+            try:
+                if frame.evaluate(FORM_STARTED):
+                    return True
+            except Exception:
+                continue
+        return False
 
     def fill(self) -> None:
         job, page = self.job, self.page
@@ -365,7 +389,7 @@ class LiveSession(threading.Thread):
             rows = self.scan()
             if rows:
                 break
-            if not clicked and attempt in (1, 6):
+            if not clicked and attempt in (1, 6) and not self._form_started():
                 self._click_step('cookie')
                 if self._click_step('apply'):
                     clicked = True
@@ -374,11 +398,14 @@ class LiveSession(threading.Thread):
             time.sleep(.4)
             self.frame()
         if not rows:
+            if self._form_started():
+                return self.report('Nothing left to fill · Review and press Submit yourself')
             note = 'No application form found yet. '
             if self.portal and self.portal.get('notes'):
                 note += self.portal['notes'] + ' '
             return self.report(note + 'Use the live view, then press Autofill again.')
 
+        self._form_url = page.url
         missing, skipped = [], []
         count, attached, letter_status = 0, False, ''
         for row in rows:
